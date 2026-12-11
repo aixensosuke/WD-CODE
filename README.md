@@ -10,4 +10,4 @@ From the repository root, run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [http://127.0.0.1:8000/home.html](http://127.0.0.1:8000/home.html). The home page links to the About, Academics, Placements, Clubs, and Login screens. The login screen is part of the prototype; do not enter real credentials. Some original media references point to local files or third-party sites and may not display.
+Open [http://127.0.0.1:8000/home.html](http://127.0.0.1:8000/home.html). The home page links to the About, Academics, Placements, Clubs, and sign-in mockup screens. The mockup cannot sign anyone in and the clubs page does not collect credentials. Use fictional entries when exploring the prototype. Some original media references point to local files or third-party sites and may not display.

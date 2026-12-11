@@ -311,19 +311,10 @@
             <a href="about.html">About</a>
             <a href="academics.html">Academics</a>
         </div>
-        <a href="login.html" class="login-btn">Login</a>
+        <a href="login.html" class="login-btn">Sign-in mockup</a>
     </nav>
 
     <div class="club-container">
-        <!-- Add new section for login credentials -->
-        <div class="login-credentials">
-            <div class="section-header">
-                <h2>Login Credentials</h2>
-                <button onclick="showModal('login-cred')" class="add-btn">Add Login</button>
-            </div>
-            <div class="login-list"></div>
-        </div>
-
         <div class="club-stats">
             <div class="stat-card">
                 <div class="stat-number">12</div>
@@ -337,14 +328,6 @@
                 <div class="stat-number">45</div>
                 <div>Success Stories</div>
             </div>
-        </div>
-
-        <div class="club-credentials">
-            <div class="section-header">
-                <h2>Club Credentials</h2>
-                <button onclick="showModal('credentials')" class="add-btn">Add Credentials</button>
-            </div>
-            <div class="credentials-list"></div>
         </div>
 
         <!-- Club Committee Section -->
@@ -396,35 +379,6 @@
                     <input type="text" placeholder="Club Name" required>
                     <textarea placeholder="Story Content" required></textarea>
                     <button type="submit">Add Story</button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Add Club Credentials Modal -->
-        <div id="credentials-modal" class="modal">
-            <div class="modal-content">
-                <span class="close" onclick="hideModal('credentials')">&times;</span>
-                <h2>Add Club Credentials</h2>
-                <form id="credentials-form">
-                    <input type="text" placeholder="Club Name" required>
-                    <input type="text" placeholder="Username" required>
-                    <input type="password" placeholder="Password" required>
-                    <button type="submit">Save Credentials</button>
-                </form>
-            </div>
-        </div>
-
-        <!-- Add Login Credentials Modal -->
-        <div id="login-cred-modal" class="modal">
-            <div class="modal-content">
-                <span class="close" onclick="hideModal('login-cred')">&times;</span>
-                <h2>Add Login Credentials</h2>
-                <form id="login-cred-form">
-                    <input type="text" placeholder="User Role" required>
-                    <input type="text" placeholder="Username" required>
-                    <input type="password" placeholder="Password" required>
-                    <input type="email" placeholder="Email" required>
-                    <button type="submit">Save Login</button>
                 </form>
             </div>
         </div>
@@ -517,138 +471,6 @@
             refreshLists();
             setInterval(refreshLists, 30000); // Auto refresh every 30 seconds
 
-            // Add credentials handling
-            const storedCredentials = JSON.parse(localStorage.getItem('clubCredentials')) || [];
-            
-            $('#credentials-form').submit(function(e) {
-                e.preventDefault();
-                const formData = {
-                    clubName: $(this).find('input[placeholder="Club Name"]').val(),
-                    username: $(this).find('input[placeholder="Username"]').val(),
-                    password: $(this).find('input[placeholder="Password"]').val(),
-                    timestamp: new Date().toLocaleString()
-                };
-                
-                storedCredentials.push(formData);
-                localStorage.setItem('clubCredentials', JSON.stringify(storedCredentials));
-                
-                displayCredentials();
-                hideModal('credentials');
-                this.reset();
-                showMessage('Credentials saved successfully!');
-            });
-
-            function displayCredentials() {
-                const list = $('.credentials-list');
-                list.empty();
-                
-                storedCredentials.forEach((cred, index) => {
-                    list.append(`
-                        <div class="credential-item">
-                            <div class="credential-info">
-                                <h3>${cred.clubName}</h3>
-                                <p>Username: ${cred.username}</p>
-                                <p>Last Updated: ${cred.timestamp}</p>
-                            </div>
-                            <div class="action-buttons">
-                                <button onclick="viewPassword(${index})">View Password</button>
-                                <button onclick="deleteCredential(${index})">Delete</button>
-                            </div>
-                        </div>
-                    `);
-                });
-            }
-
-            window.viewPassword = function(index) {
-                const password = storedCredentials[index].password;
-                alert(`Password: ${password}`);
-            }
-
-            window.deleteCredential = function(index) {
-                if (confirm('Are you sure you want to delete these credentials?')) {
-                    storedCredentials.splice(index, 1);
-                    localStorage.setItem('clubCredentials', JSON.stringify(storedCredentials));
-                    displayCredentials();
-                    showMessage('Credentials deleted successfully!');
-                }
-            }
-
-            // Initial display
-            displayCredentials();
-
-            // Login credentials handling
-            const storedLogins = JSON.parse(localStorage.getItem('loginCredentials')) || [];
-            
-            $('#login-cred-form').submit(function(e) {
-                e.preventDefault();
-                const formData = {
-                    role: $(this).find('input[placeholder="User Role"]').val(),
-                    username: $(this).find('input[placeholder="Username"]').val(),
-                    password: $(this).find('input[placeholder="Password"]').val(),
-                    email: $(this).find('input[placeholder="Email"]').val(),
-                    timestamp: new Date().toLocaleString()
-                };
-                
-                storedLogins.push(formData);
-                localStorage.setItem('loginCredentials', JSON.stringify(storedLogins));
-                
-                displayLogins();
-                hideModal('login-cred');
-                this.reset();
-                showMessage('Login credentials saved successfully!');
-            });
-
-            function displayLogins() {
-                const list = $('.login-list');
-                list.empty();
-                
-                storedLogins.forEach((login, index) => {
-                    list.append(`
-                        <div class="credential-item">
-                            <div class="credential-info">
-                                <h3>${login.role}</h3>
-                                <p>Username: ${login.username}</p>
-                                <p>Email: ${login.email}</p>
-                                <p>Last Updated: ${login.timestamp}</p>
-                            </div>
-                            <div class="action-buttons">
-                                <button onclick="viewLoginPassword(${index})">View Password</button>
-                                <button onclick="editLogin(${index})">Edit</button>
-                                <button onclick="deleteLogin(${index})">Delete</button>
-                            </div>
-                        </div>
-                    `);
-                });
-            }
-
-            window.viewLoginPassword = function(index) {
-                const password = storedLogins[index].password;
-                alert(`Password: ${password}`);
-            }
-
-            window.editLogin = function(index) {
-                const login = storedLogins[index];
-                const form = $('#login-cred-form');
-                form.find('input[placeholder="User Role"]').val(login.role);
-                form.find('input[placeholder="Username"]').val(login.username);
-                form.find('input[placeholder="Password"]').val(login.password);
-                form.find('input[placeholder="Email"]').val(login.email);
-                
-                showModal('login-cred');
-                storedLogins.splice(index, 1);
-            }
-
-            window.deleteLogin = function(index) {
-                if (confirm('Are you sure you want to delete these login credentials?')) {
-                    storedLogins.splice(index, 1);
-                    localStorage.setItem('loginCredentials', JSON.stringify(storedLogins));
-                    displayLogins();
-                    showMessage('Login credentials deleted successfully!');
-                }
-            }
-
-            // Initial display
-            displayLogins();
         });
 
         function showModal(type) {
