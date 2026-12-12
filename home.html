@@ -196,28 +196,24 @@
             animation: fadeIn 0.5s ease-in;
         }
 
-        .mobile-menu-button {
-            display: none;
-            background: none;
-            border: none;
-            color: white;
-            font-size: 24px;
-            cursor: pointer;
-        }
-
         @media (max-width: 768px) {
-            .mobile-menu-button {
-                display: block;
-            }
-            
-            .nav-links {
-                display: none;
-                width: 100%;
+            nav {
                 flex-direction: column;
+                align-items: stretch;
+                padding: 8px;
             }
 
-            .nav-links.mobile-open {
-                display: flex;
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .nav-links a {
+                padding: 10px 12px;
+            }
+
+            .login-btn {
+                align-self: center;
             }
         }
 
@@ -235,7 +231,7 @@
     <div class="container">
         <header>
             <img src="D:\Group-148284.webp" alt="Vishwakarma Institute of Technology Logo" id="logo" width="600px" height="150px">
-            <nav>
+            <nav aria-label="Main navigation">
                 <div class="nav-links">
                     <a href="about.html">About</a>
                     <a href="academics.html">Academics</a>
