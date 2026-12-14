@@ -289,31 +289,13 @@
                     <div class="block-8ddf788c-6c47-4aa8-b741-b78e6291c97a areoi-tabs">
                         
             
-                    <nav class="block-0a5b89a1-719e-480b-b430-6a2dc837f7a9 nav nav-tabs justify-content-center">
-                        
-            
-                    <a class="block-7872a52f-8a0e-4c26-86f4-2d7eb6a8a71b nav-link active" href="#tab-1">
-                        LinkedIn
-                    </a>
-                
-            
-            
-                    <a class="block-ef42188e-9d8d-4b83-b7e3-8e60f4886be5 nav-link" href="#tab-2">
-                        Instagram
-                    </a>
-                
-            
-            
-                    <a class="block-7bdca6ed-32a0-4e3b-a8f3-21bfb50e3fb2 nav-link" href="#tab-3">
-                        Facebook
-                    </a>
-                
-             
+                    <nav aria-label="Social highlights">
+                        <a href="#tab-1">LinkedIn</a>
+                        <a href="#tab-2">Instagram</a>
                     </nav>
-                
-            
-            
+
                     <div id="tab-1" class="block-d7cc5887-77d7-4771-93b3-9e42e45f1713 areoi-element p-5 mx-5 followus tab-pane">
+                        <h2>LinkedIn highlights</h2>
                         
                         
             
@@ -349,7 +331,8 @@
                 
             
             
-                    <div id="tab-2" class="block-42d81d6c-ce6d-4eee-829f-a5db03eb5b6d areoi-element p-5 mx-5 followus tab-pane d-none">
+                    <div id="tab-2" class="block-42d81d6c-ce6d-4eee-829f-a5db03eb5b6d areoi-element p-5 mx-5 followus tab-pane">
+                        <h2>Instagram highlights</h2>
                         
                         
             
@@ -366,60 +349,11 @@
             
             
             
-            <div class="wp-block-column is-layout-flow wp-block-column-is-layout-flow">
-                        scrollTop: $(hash).offset().top
-                    }, 800);
-                }
-            });
+            </div>
+                    </div>
+                    </div>
+            </div></div>
 
-            // Scroll to top button
-            $(window).scroll(function() {
-                if ($(this).scrollTop() > 300) {
-                    $('#scroll-top').fadeIn();
-                } else {
-                    $('#scroll-top').fadeOut();
-                }
-            });
-
-            $('#scroll-top').click(function() {
-                $('html, body').animate({scrollTop: 0}, 800);
-                return false;
-            });
-
-            // Section fade in animation
-            function checkVisible() {
-                $('.section-fade').each(function() {
-                    if ($(this).offset().top < $(window).scrollTop() + $(window).height() * 0.75) {
-                        $(this).addClass('visible');
-                    }
-                });
-            }
-
-            // Add section-fade class to sections
-            $('section').addClass('section-fade');
-            
-            // Check on load and scroll
-            checkVisible();
-            $(window).scroll(checkVisible);
-
-            // Social media tabs
-            $('.nav-tabs a').click(function(e) {
-                e.preventDefault();
-                $(this).tab('show');
-            });
-
-            // Image preview on hover
-            $('.wp-block-image img').hover(
-                function() { $(this).css('cursor', 'pointer'); },
-                function() { $(this).css('cursor', 'auto'); }
-            );
-        });
-    </script>
-</body>
-</html>
-
-          
-            
             <!-- wp:column {"width":"66.66%","className":"pt-5 footer-padding"} -->
             <div class="wp-block-column pt-5 footer-padding" style="flex-basis:66.66%"><!-- wp:paragraph {"style":{"elements":{"link":{"color":{"text":"var:preset|color|neve-link-hover-color"}}}},"textColor":"neve-link-hover-color"} -->
             <p class="has-neve-link-hover-color-color has-text-color has-link-color">Vishwakarma Institute of Technology No.666, Upper Indiranagar,Bibwewadi, Upper Indira Nagar, Bibvewadi, Pune, Maharashtra 411037</p>
