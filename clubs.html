@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VIT Clubs Management</title>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -116,27 +116,20 @@
         }
 
         .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            border: 0;
+            border-radius: 12px;
+            width: min(90%, 500px);
+            max-height: 90vh;
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .modal::backdrop {
             background: rgba(0,0,0,0.7);
-            backdrop-filter: blur(5px);
         }
 
         .modal-content {
-            position: relative;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
             padding: 30px;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 500px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
         }
 
         form {
@@ -153,23 +146,14 @@
             transition: border-color 0.3s;
         }
 
-        input:focus, textarea:focus {
-            border-color: #6fa03e;
-            outline: none;
+        input:focus, textarea:focus, button:focus-visible, a:focus-visible {
+            outline: 3px solid #2F4F4F;
+            outline-offset: 2px;
         }
 
         .close {
-            position: absolute;
-            right: 20px;
-            top: 20px;
-            cursor: pointer;
-            font-size: 24px;
-            color: #666;
-            transition: color 0.3s;
-        }
-
-        .close:hover {
-            color: #000;
+            float: right;
+            padding: 8px 12px;
         }
 
         .success-message {
@@ -177,7 +161,6 @@
             padding: 15px;
             background: #e8f5e9;
             border-radius: 6px;
-            display: none;
             margin-top: 20px;
             text-align: center;
             animation: fadeIn 0.5s;
@@ -298,6 +281,13 @@
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+            .committee-member, .success-story { opacity: 1; }
+        }
     </style>
 </head>
 <body>
@@ -315,17 +305,18 @@
     </nav>
 
     <main class="club-container">
+        <p>This unofficial student demo uses fictional entries only. Changes stay in this tab until the page is reloaded. No account details or emails are collected or sent.</p>
         <div class="club-stats">
             <div class="stat-card">
-                <div class="stat-number">12</div>
-                <div>Active Clubs</div>
+                <div class="stat-number" id="club-count">0</div>
+                <div>Demo Clubs</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">150+</div>
+                <div class="stat-number" id="member-count">0</div>
                 <div>Committee Members</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">45</div>
+                <div class="stat-number" id="story-count">0</div>
                 <div>Success Stories</div>
             </div>
         </div>
@@ -334,7 +325,7 @@
         <div class="club-section" id="committee-section">
             <div class="section-header">
                 <h2>Club Committee</h2>
-                <button onclick="showModal('committee')" class="add-btn">Add Committee Member</button>
+                <button id="committee-add" type="button" class="add-btn">Add Committee Member</button>
             </div>
             <div id="committee-list">
                 <!-- Committee members will be displayed here -->
@@ -346,8 +337,8 @@
             <div class="section-header">
                 <h2>Success Stories</h2>
                 <div class="action-buttons">
-                    <button onclick="showModal('story')">Add Story</button>
-                    <button onclick="emailStories()">Email Stories</button>
+                    <button id="story-add" type="button">Add Story</button>
+                    <button id="email-preview" type="button">Preview Email Status</button>
                 </div>
             </div>
             <div id="success-stories">
@@ -355,239 +346,42 @@
             </div>
         </div>
 
-        <!-- Add Committee Member Modal -->
-        <div id="committee-modal" class="modal">
+        <!-- Add and edit fictional demo records via native keyboard-accessible dialogs. -->
+        <dialog id="committee-modal" class="modal" aria-labelledby="committee-title">
             <div class="modal-content">
-                <span class="close" onclick="hideModal('committee')">&times;</span>
-                <h2>Add Committee Member</h2>
-                <form id="committee-form">
-                    <input type="text" placeholder="Name" required>
-                    <input type="text" placeholder="Position" required>
-                    <input type="text" placeholder="Club" required>
-                    <button type="submit">Add Member</button>
+                <button type="button" class="close" aria-label="Close member dialog">×</button>
+                <h2 id="committee-title">Add member</h2>
+                <form id="committee-form" method="dialog">
+                    <label for="member-name">Fictional name</label>
+                    <input type="text" id="member-name" name="name" required autofocus>
+                    <label for="member-position">Position</label>
+                    <input type="text" id="member-position" name="position" required>
+                    <label for="member-club">Club</label>
+                    <input type="text" id="member-club" name="club" required>
+                    <button type="submit">Save Member</button>
                 </form>
             </div>
-        </div>
+        </dialog>
 
-        <!-- Add Success Story Modal -->
-        <div id="story-modal" class="modal">
+        <dialog id="story-modal" class="modal" aria-labelledby="story-title">
             <div class="modal-content">
-                <span class="close" onclick="hideModal('story')">&times;</span>
-                <h2>Add Success Story</h2>
-                <form id="story-form">
-                    <input type="text" placeholder="Title" required>
-                    <input type="text" placeholder="Club Name" required>
-                    <textarea placeholder="Story Content" required></textarea>
-                    <button type="submit">Add Story</button>
+                <button type="button" class="close" aria-label="Close story dialog">×</button>
+                <h2 id="story-title">Add story</h2>
+                <form id="story-form" method="dialog">
+                    <label for="story-name">Title</label>
+                    <input type="text" id="story-name" name="title" required autofocus>
+                    <label for="story-club">Club Name</label>
+                    <input type="text" id="story-club" name="club" required>
+                    <label for="story-content">Story Content</label>
+                    <textarea id="story-content" name="content" required></textarea>
+                    <button type="submit">Save Story</button>
                 </form>
             </div>
-        </div>
+        </dialog>
 
-        <div class="success-message" id="success-message"></div>
+        <p class="success-message" id="success-message" role="status" hidden></p>
     </main>
 
-    <script>
-        $(document).ready(function() {
-            // Load initial data
-            loadCommitteeMembers();
-            loadSuccessStories();
-
-            // Committee form submission
-            $('#committee-form').submit(function(e) {
-                e.preventDefault();
-                const inputs = $(this).find('input');
-                const member = {
-                    name: inputs[0].value,
-                    position: inputs[1].value,
-                    club: inputs[2].value
-                };
-                addCommitteeMember(member);
-                hideModal('committee');
-                this.reset();
-            });
-
-            // Success story form submission
-            $('#story-form').submit(function(e) {
-                e.preventDefault();
-                const story = {
-                    title: $(this).find('input')[0].value,
-                    club: $(this).find('input')[1].value,
-                    content: $(this).find('textarea').val()
-                };
-                addSuccessStory(story);
-                hideModal('story');
-                this.reset();
-            });
-
-            // Initialize counters with animation
-            $('.stat-number').each(function() {
-                const $this = $(this);
-                const num = parseInt($this.text());
-                $this.text('0');
-                $({value: 0}).animate({value: num}, {
-                    duration: 1000,
-                    step: function() {
-                        $this.text(Math.floor(this.value));
-                    }
-                });
-            });
-
-            // Enhanced modal handling
-            $('.modal').click(function(e) {
-                if (e.target === this) {
-                    $(this).fadeOut();
-                }
-            });
-
-            // Improve form submissions
-            $('.add-btn').on('click', function() {
-                const modal = $(this).data('modal');
-                $(`#${modal}-modal`).fadeIn();
-            });
-
-            // Success message enhancement
-            function showSuccessMessage(message) {
-                $('#success-message')
-                    .text(message)
-                    .fadeIn()
-                    .delay(2000)
-                    .fadeOut();
-            }
-
-            // Dynamic content loading
-            function refreshLists() {
-                $('#committee-list').fadeOut(200, function() {
-                    loadCommitteeMembers();
-                    $(this).fadeIn(200);
-                });
-                
-                $('#success-stories').fadeOut(200, function() {
-                    loadSuccessStories();
-                    $(this).fadeIn(200);
-                });
-            }
-
-            // Initialize and attach event handlers
-            refreshLists();
-            setInterval(refreshLists, 30000); // Auto refresh every 30 seconds
-
-        });
-
-        function showModal(type) {
-            $(`#${type}-modal`).show();
-        }
-
-        function hideModal(type) {
-            $(`#${type}-modal`).hide();
-        }
-
-        function loadCommitteeMembers() {
-            // Simulated data - replace with actual API call
-            const members = [
-                { name: "John Doe", position: "President", club: "Coding Club" },
-                { name: "Jane Smith", position: "Secretary", club: "Design Club" }
-            ];
-            displayCommitteeMembers(members);
-        }
-
-        function loadSuccessStories() {
-            // Simulated data - replace with actual API call
-            const stories = [
-                { title: "Hackathon Winners", club: "Coding Club", content: "Our team won first place..." },
-                { title: "Design Exhibition", club: "Design Club", content: "Successfully organized..." }
-            ];
-            displaySuccessStories(stories);
-        }
-
-        function displayCommitteeMembers(members) {
-            const list = $('#committee-list');
-            list.empty();
-            
-            if (members.length === 0) {
-                showEmptyState(list, 'No committee members added yet. Add your first member!');
-                return;
-            }
-
-            members.forEach((member, index) => {
-                const memberEl = $(`
-                    <div class="committee-member" style="animation-delay: ${index * 0.1}s">
-                        <div>
-                            <h3>${member.name}</h3>
-                            <p>${member.position} - ${member.club}</p>
-                        </div>
-                        <div class="action-buttons">
-                            <button onclick="editMember(${index})">Edit</button>
-                            <button onclick="deleteMember(${index})">Delete</button>
-                        </div>
-                    </div>
-                `);
-                list.append(memberEl);
-            });
-        }
-
-        function displaySuccessStories(stories) {
-            const container = $('#success-stories');
-            container.empty();
-
-            if (stories.length === 0) {
-                showEmptyState(container, 'No success stories yet. Share your first story!');
-                return;
-            }
-
-            stories.forEach((story, index) => {
-                const storyEl = $(`
-                    <div class="success-story" style="animation-delay: ${index * 0.1}s">
-                        <h3>${story.title}</h3>
-                        <h4>${story.club}</h4>
-                        <p>${story.content}</p>
-                        <div class="action-buttons">
-                            <button onclick="editStory(${index})">Edit</button>
-                            <button onclick="deleteStory(${index})">Delete</button>
-                        </div>
-                    </div>
-                `);
-                container.append(storyEl);
-            });
-        }
-
-        function emailStories() {
-            // Simulate email sending
-            showMessage("Success stories have been emailed to all VIT students!");
-        }
-
-        function showMessage(message) {
-            const messageDiv = $('#success-message');
-            messageDiv.text(message).fadeIn();
-            setTimeout(() => messageDiv.fadeOut(), 3000);
-        }
-
-        function showLoading(container) {
-            $(container).html('<div class="loading">Loading...</div>');
-        }
-
-        function showEmptyState(container, message) {
-            $(container).html(`<div class="empty-state">${message}</div>`);
-        }
-
-        // Update loading behavior
-        function refreshLists() {
-            showLoading('#committee-list');
-            showLoading('#success-stories');
-
-            setTimeout(() => {
-                loadCommitteeMembers();
-                loadSuccessStories();
-            }, 500); // Simulate loading delay
-        }
-
-        // Handle resize events smoothly
-        let resizeTimeout;
-        $(window).resize(function() {
-            clearTimeout(resizeTimeout);
-            resizeTimeout = setTimeout(function() {
-                refreshLists();
-            }, 250);
-        });
-    </script>
+    <script src="clubs.js" defer></script>
 </body>
 </html>

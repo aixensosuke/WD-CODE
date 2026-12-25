@@ -10,7 +10,7 @@ From the repository root, run:
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [http://127.0.0.1:8000/home.html](http://127.0.0.1:8000/home.html). The home page links to the About, Academics, Placements, Clubs, and sign-in mockup screens. The mockup cannot sign anyone in and the clubs page does not collect credentials. Use fictional entries when exploring the prototype. Some original media references point to local files or third-party sites and may not display.
+Open [http://127.0.0.1:8000/home.html](http://127.0.0.1:8000/home.html). The home page links to the About, Academics, Placements, Clubs, and sign-in mockup screens. The mockup cannot sign anyone in and the clubs demo works without external scripts, using only fictional in-memory sample entries (reloading resets them). It does not collect credentials or send emails. Use fictional entries when exploring the prototype. Some original media references point to local files or third-party sites and may not display.
 
 ## Run offline checks
 
@@ -19,3 +19,13 @@ python3 -m unittest discover -s tests -v
 ```
 
 The tests cover HTML document structure, main-content landmarks, and local navigation on the seven preview pages. They do not fetch third-party media or replace visual browser testing.
+
+## Club functionality checks
+
+With Node.js installed, run:
+
+```sh
+node --test tests/test_clubs.cjs
+```
+
+These checks exercise the actual Clubs script with DOM test doubles, using fictional sample data. For manual browser checks, open the Clubs page via the home page, add/edit/delete a fictional entry, use Escape or Close to dismiss a dialog, try the email-status preview, and reload to reset the tab-only data. Rendering, native keyboard focus, and responsive layout require a browser check.
