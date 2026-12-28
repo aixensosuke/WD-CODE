@@ -40,14 +40,16 @@
         return node;
     }
 
-    function action(label, handler) {
+    function action(label, entryLabel, handler) {
         const button = element("button", label);
         button.type = "button";
+        button.setAttribute("aria-label", label + " " + entryLabel);
         button.addEventListener("click", handler);
         return button;
     }
 
-    function render() {
+    function render(focus = null) {
+        let nextFocus;
         for (const [type, section] of Object.entries(sections)) {
             section.list.replaceChildren();
             if (!section.items.length) {
@@ -65,15 +67,19 @@
                         element("h4", entry.club), element("p", entry.content));
                 }
                 const controls = element("div", undefined, "action-buttons");
+                const entryLabel = section.label + " " + (type === "committee" ? entry.name : entry.title);
+                const editButton = action("Edit", entryLabel, () => edit(type, index));
                 controls.append(
-                    action("Edit", () => edit(type, index)),
-                    action("Delete", () => {
+                    editButton,
+                    action("Delete", entryLabel, () => {
                         section.items.splice(index, 1);
-                        render();
-                        document.getElementById(type + "-add").focus();
+                        render({ type, index: Math.min(index, section.items.length - 1) });
                         announce("Removed sample " + section.label + ".");
                     })
                 );
+                if (focus && focus.type === type && focus.index === index) {
+                    nextFocus = editButton;
+                }
                 card.append(details, controls);
                 section.list.append(card);
             });
@@ -82,6 +88,11 @@
             new Set([...members, ...stories].map(entry => entry.club)).size;
         document.getElementById("member-count").textContent = members.length;
         document.getElementById("story-count").textContent = stories.length;
+        // Rebuilding the list replaces its controls. Restore focus to the revised
+        // or nearest surviving entry, or Add when the list is now empty.
+        if (focus) {
+            (nextFocus || document.getElementById(focus.type + "-add")).focus();
+        }
     }
 
     function edit(type, index = null) {
@@ -130,8 +141,7 @@
             if (index === "") section.items.push(entry);
             else section.items[Number(index)] = entry;
             dialog.close();
-            render();
-            document.getElementById(type + "-add").focus();
+            render({ type, index: index === "" ? -1 : Number(index) });
             announce((index === "" ? "Added" : "Updated") + " sample " + section.label + ".");
         });
     }

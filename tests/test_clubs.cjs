@@ -15,6 +15,7 @@ class Element {
         this.children = [];
         this.events = {};
         this.dataset = {};
+        this.attributes = {};
         this.value = "";
         this.hidden = true;
         this.textContent = "";
@@ -30,6 +31,8 @@ class Element {
     showModal() { this.open = true; }
     close() { this.open = false; }
     focus() { this.focused = true; }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    getAttribute(name) { return this.attributes[name] ?? null; }
     setCustomValidity(value) { this.validity = value; }
     reportValidity() { this.reported = true; }
     set innerHTML(_) { throw Error("Unexpected markup parsing"); }
@@ -133,4 +136,31 @@ test("story edit/delete, dialog close, and email preview are local only", () => 
     assert.equal(get("story-count").textContent, 2);
     // A completely fresh page instance restores the sample data.
     assert.equal(boot().get("story-count").textContent, 2);
+});
+
+test("repeated action buttons identify the specific sample entry", () => {
+    const { get } = boot();
+    const member = get("committee-list").children[0];
+    const story = get("success-stories").children[0];
+    assert.equal(cardButton(member, "Edit").getAttribute("aria-label"), "Edit member Sample Member A");
+    assert.equal(cardButton(member, "Delete").getAttribute("aria-label"), "Delete member Sample Member A");
+    assert.equal(cardButton(story, "Edit").getAttribute("aria-label"), "Edit story Sample hackathon");
+    assert.equal(cardButton(story, "Delete").getAttribute("aria-label"), "Delete story Sample hackathon");
+});
+
+test("save edits and delete records return keyboard focus to relevant surviving controls", () => {
+    const { get } = boot();
+    let card = get("committee-list").children[0];
+    cardButton(card, "Edit").emit("click");
+    submit(get, "committee", { name: "Renamed sample" });
+    card = get("committee-list").children[0];
+    assert.equal(cardButton(card, "Edit").focused, true);
+    assert.equal(cardButton(card, "Edit").getAttribute("aria-label"), "Edit member Renamed sample");
+    cardButton(card, "Delete").emit("click");
+    card = get("committee-list").children[0];
+    assert.equal(cardButton(card, "Edit").focused, true);
+    assert.equal(get("committee-add").focused, undefined);
+    cardButton(card, "Delete").emit("click");
+    assert.equal(get("committee-add").focused, true);
+    assert.equal(get("member-count").textContent, 0);
 });
