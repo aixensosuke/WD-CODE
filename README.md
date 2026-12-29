@@ -18,7 +18,7 @@ Open [http://127.0.0.1:8000/home.html](http://127.0.0.1:8000/home.html). The hom
 python3 -m unittest discover -s tests -v
 ```
 
-The tests cover HTML document structure, main-content landmarks, and local navigation on the seven preview pages, plus homepage CSS rules for responsive images, container sizing and header, navigation and footer contrast. The information pages (About, Academics and Placements) also share a responsive layout stylesheet; regression checks verify its local loading, image sizing and narrow-screen gutters. They do not fetch third-party media or replace visual browser testing.
+The tests cover HTML document structure, main-content landmarks, and local navigation on the seven preview pages, plus homepage CSS rules for responsive images, container sizing and header, navigation and footer contrast. The information pages (About, Academics and Placements) also share a responsive layout stylesheet; regression checks verify its local loading, image sizing and narrow-screen gutters. The Clubs layout checks also guard wrapping action controls and narrow columns with long fictional text. They do not fetch third-party media or replace visual browser testing.
 
 ## Club functionality checks
 
