@@ -27,7 +27,9 @@
         }
     };
 
-    // Entries exist only in this tab's memory. Never submit or store them remotely.
+    // Entries and the most recently removed entry exist only in tab memory.
+    let lastDeletion = null;
+
     function announce(text) {
         message.textContent = text;
         message.hidden = false;
@@ -52,6 +54,7 @@
         let nextFocus;
         for (const [type, section] of Object.entries(sections)) {
             section.list.replaceChildren();
+            document.getElementById(type + "-undo").hidden = lastDeletion?.type !== type;
             if (!section.items.length) {
                 section.list.append(element("p", section.empty, "empty-state"));
             }
@@ -72,9 +75,11 @@
                 controls.append(
                     editButton,
                     action("Delete", entryLabel, () => {
-                        section.items.splice(index, 1);
+                        const [entry] = section.items.splice(index, 1);
+                        // Only the latest deletion is undoable, across both lists.
+                        lastDeletion = { type, index, entry };
                         render({ type, index: Math.min(index, section.items.length - 1) });
-                        announce("Removed sample " + section.label + ".");
+                        announce("Removed sample " + section.label + ". Undo is available in this section.");
                     })
                 );
                 if (focus && focus.type === type && focus.index === index) {
@@ -119,6 +124,14 @@
         const form = dialog.querySelector("form");
 
         document.getElementById(type + "-add").addEventListener("click", () => edit(type));
+        document.getElementById(type + "-undo").addEventListener("click", () => {
+            if (lastDeletion?.type !== type) return;
+            const { index, entry } = lastDeletion;
+            lastDeletion = null;
+            section.items.splice(index, 0, entry);
+            render({ type, index });
+            announce("Restored sample " + section.label + ".");
+        });
         dialog.querySelector(".close").addEventListener("click", () => dialog.close());
         for (const field of section.fields) {
             form.elements.namedItem(field).addEventListener("input", event => {

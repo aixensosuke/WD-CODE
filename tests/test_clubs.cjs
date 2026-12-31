@@ -164,3 +164,64 @@ test("save edits and delete records return keyboard focus to relevant surviving 
     assert.equal(get("committee-add").focused, true);
     assert.equal(get("member-count").textContent, 0);
 });
+
+test("undo restores the last deleted member or story only once", () => {
+    const { get } = boot();
+    // Hidden non-submit buttons must also be correct before JS loads.
+    assert.match(html, /<button id="committee-undo" type="button" hidden>/);
+    assert.match(html, /<button id="story-undo" type="button" hidden>/);
+    assert.equal(get("committee-undo").hidden, true);
+    assert.equal(get("story-undo").hidden, true);
+    const member = get("committee-list").children[0];
+    cardButton(member, "Delete").emit("click");
+    assert.equal(get("member-count").textContent, 1);
+    assert.equal(get("committee-undo").hidden, false);
+    get("committee-undo").emit("click");
+    assert.equal(get("member-count").textContent, 2);
+    let restored = get("committee-list").children[0];
+    assert.equal(restored.children[0].children[0].textContent, "Sample Member A");
+    assert.equal(cardButton(restored, "Edit").focused, true);
+    assert.equal(get("committee-undo").hidden, true);
+    get("committee-undo").emit("click");
+    assert.equal(get("member-count").textContent, 2);
+
+    // The most recent deletion supersedes older undo history across sections.
+    cardButton(restored, "Delete").emit("click");
+    const story = get("success-stories").children[0];
+    cardButton(story, "Delete").emit("click");
+    assert.equal(get("committee-undo").hidden, true);
+    assert.equal(get("story-undo").hidden, false);
+    assert.equal(get("club-count").textContent, 1);
+    get("committee-undo").emit("click");
+    assert.equal(get("member-count").textContent, 1);
+    assert.equal(get("story-count").textContent, 1);
+    get("story-undo").emit("click");
+    assert.equal(get("story-count").textContent, 2);
+    assert.equal(get("club-count").textContent, 2);
+    restored = get("success-stories").children[0];
+    assert.equal(restored.children[0].children[0].textContent, "Sample hackathon");
+    assert.equal(cardButton(restored, "Edit").focused, true);
+    assert.equal(get("story-undo").hidden, true);
+    assert.match(get("success-message").textContent, /Restored sample story/);
+    // Undo state is intentionally never stored across reloads.
+    assert.equal(boot().get("story-undo").hidden, true);
+});
+
+
+test("undo of the last remaining entry preserves later additions and restores all fields", () => {
+    const { get } = boot();
+    cardButton(get("committee-list").children[1], "Delete").emit("click");
+    cardButton(get("committee-list").children[0], "Delete").emit("click");
+    assert.equal(get("member-count").textContent, 0);
+    assert.equal(get("committee-add").focused, true);
+    get("committee-add").emit("click");
+    submit(get, "committee", { name: "New sample", position: "Coordinator", club: "New Club" });
+    get("committee-undo").emit("click");
+    const cards = get("committee-list").children;
+    assert.equal(get("member-count").textContent, 2);
+    assert.equal(get("club-count").textContent, 3);
+    assert.equal(cards[0].children[0].children[0].textContent, "Sample Member A");
+    assert.equal(cards[0].children[0].children[1].textContent, "President - Coding Club");
+    assert.equal(cards[1].children[0].children[0].textContent, "New sample");
+    assert.equal(get("committee-undo").hidden, true);
+});

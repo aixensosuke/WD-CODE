@@ -354,7 +354,10 @@
         <div class="club-section" id="committee-section">
             <div class="section-header">
                 <h2>Club Committee</h2>
-                <button id="committee-add" type="button" class="add-btn">Add Committee Member</button>
+                <div class="action-buttons">
+                    <button id="committee-add" type="button" class="add-btn">Add Committee Member</button>
+                    <button id="committee-undo" type="button" hidden>Undo Member Deletion</button>
+                </div>
             </div>
             <div id="committee-list">
                 <!-- Committee members will be displayed here -->
@@ -367,6 +370,7 @@
                 <h2>Success Stories</h2>
                 <div class="action-buttons">
                     <button id="story-add" type="button">Add Story</button>
+                    <button id="story-undo" type="button" hidden>Undo Story Deletion</button>
                     <button id="email-preview" type="button">Preview Email Status</button>
                 </div>
             </div>
